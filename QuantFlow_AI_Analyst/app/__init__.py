@@ -1,0 +1,1 @@
+"""QuantFlow AI Analyst application."""
