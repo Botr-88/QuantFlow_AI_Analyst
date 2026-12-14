@@ -1,15 +1,15 @@
 """Deterministic pre-trade validation. Does not approve trades in V0.1."""
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from math import isfinite
 
 from app.models import DataSource, Decision, Evaluation, EvidenceQuality, Signal
-
 
 MAX_SIGNAL_AGE_SECONDS = 120
 MAX_FUTURE_SKEW_SECONDS = 10
 
 
 def evaluate_signal(signal: Signal, now: datetime | None = None) -> Evaluation:
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     age = (now - signal.timestamp).total_seconds()
     reasons: list[str] = []
     rejected = False
@@ -69,6 +69,6 @@ def evaluate_signal(signal: Signal, now: datetime | None = None) -> Evaluation:
         reasons=reasons,
         evaluated_at=now,
         data_quality="UNVERIFIED",
-        risk_reward=rr,
+        risk_reward=rr if rr is not None and isfinite(rr) else None,
         model_used=False,
     )

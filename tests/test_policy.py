@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
 
@@ -13,7 +13,7 @@ def sample(**overrides):
         "symbol": "XAUUSD",
         "side": "BUY",
         "timeframe": "5m",
-        "timestamp": datetime.now(timezone.utc),
+        "timestamp": datetime.now(UTC),
         "entry": 4200.0,
         "stop_loss": 4195.0,
         "take_profit": 4210.0,
@@ -35,7 +35,7 @@ def test_synthetic_data_rejected():
 
 
 def test_stale_signal_rejected():
-    timestamp = datetime.now(timezone.utc) - timedelta(minutes=3)
+    timestamp = datetime.now(UTC) - timedelta(minutes=3)
     assert evaluate_signal(sample(timestamp=timestamp)).decision == Decision.REJECT
 
 
